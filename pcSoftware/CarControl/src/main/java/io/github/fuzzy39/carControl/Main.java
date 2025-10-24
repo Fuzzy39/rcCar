@@ -3,6 +3,8 @@ package io.github.fuzzy39.carControl;
 // Jinput
 import net.java.games.input.*;
 
+import java.io.IOException;
+
 import javax.swing.Action;
 
 import javafx.animation.KeyFrame;
@@ -20,19 +22,25 @@ import javafx.util.Duration;
 public class Main extends Application
 {
 
-    private Controller controller;
+    private InputDevice inputDevice = null;
+    Label l;
+    
+    public static void main(String[] args) 
+    {
+        launch();
+    }
+
 
     @Override
     public void start(Stage stage) 
     {
-        controller = getController();
 
-         Label l = new Label("Controller not connected.");
-
-        if(controller != null)
-        {
-           l.setText("Controller: "+controller.getName());
-        }
+        // default text.
+        l = new Label("Controller Not Connected.");
+       
+         // Try to aquire a controller.
+        tryGetController();
+       
 
         Scene scene = new Scene(new StackPane(l), 640, 480);
         stage.setScene(scene);
@@ -44,67 +52,49 @@ public class Main extends Application
         // test code
         Timeline repeatingTask = new Timeline(
                 new KeyFrame(Duration.seconds(.05),
-                (ActionEvent e)->{test();} 
+                (ActionEvent e)->{update();} 
             ));
 
         repeatingTask.setCycleCount(Timeline.INDEFINITE);
 
-        if(controller!=null)
+        if(inputDevice!=null)
         {
             repeatingTask.play();
         }
 
     }
 
-    public static void main(String[] args) 
+    private void update()
     {
-        Controller[] controllers = ControllerEnvironment.getDefaultEnvironment().getControllers();
-        System.out.println(controllers.length);
-        launch();
-    }
-
-    private void test()
-    {
-        // for(Component comp : controller.getComponents())
-        // {
-        // 	System.out.println(comp.getName());
-        // }
-        
-       
-        if(!controller.poll()){ return; }
-        
-        EventQueue queue = controller.getEventQueue();
-
-        // Create an event object for the underlying plugin to populate 
-        Event event = new Event();
-
-        // For each object in the queue 
-        while (queue.getNextEvent(event)) 
+        if(inputDevice == null)
         {
-            if(event.getComponent().isAnalog()) {continue;}
-
-            System.out.println(event.getComponent().getName()+": has been " + (event.getValue()==0f?"released.":"pressed." ));
-        }
-        //System.out.println("Loop iter. Y axis value:"+controller.getComponents()[0].getPollData());
-
-
-    }
-
-    private Controller getController()
-    {
-        Controller[] controllers = ControllerEnvironment.getDefaultEnvironment().getControllers();
-
-        //System.out.println(controllers.length+" controllers:");
-        for(Controller cont : controllers)
-        {
-            //System.out.println(cont.getName()+" | "+cont.getType().toString());
-            if(cont.getType()== Controller.Type.GAMEPAD || cont.getType() == Controller.Type.STICK)
-            {
-                return cont;
-            }
+            tryGetController();
+            return;
         }
 
-        return null;
+        try
+        {
+            inputDevice.update();
+        }
+        catch(IOException e)
+        {
+            // controller was disconnected.
+            System.out.println("Disconnect!");
+            l.setText("Controller Not Connected.");
+            inputDevice = null;
+            return;
+        }
+
+        System.out.println(inputDevice.getPosition());
+    }
+
+    private void tryGetController()
+    {
+        if(!InputDevice.getValidControllers().isEmpty())
+        {
+            inputDevice = new InputDevice(InputDevice.getValidControllers().get(0));
+            l.setText("Controller: "+inputDevice.getController().getName());
+        }
     }
 
 }

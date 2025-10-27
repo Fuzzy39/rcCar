@@ -14,8 +14,12 @@ import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -37,12 +41,17 @@ public class Main extends Application
 
         // default text.
         l = new Label("Controller Not Connected.");
+        Canvas canvas = new Canvas(250,250);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        gc.setFill(Color.BLUE);
+        gc.fillRect(75,75,100,100);
        
          // Try to aquire a controller.
         tryGetController();
        
 
-        Scene scene = new Scene(new StackPane(l), 640, 480);
+        Scene scene = new Scene(new VBox(l, canvas), 640, 480);
         stage.setScene(scene);
         stage.show();
 

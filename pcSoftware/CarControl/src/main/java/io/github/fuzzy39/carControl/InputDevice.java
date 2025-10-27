@@ -54,7 +54,7 @@ public class InputDevice
     {
         return controller;
     }
-    
+
     public static List<Controller> getValidControllers()
     {
         Controller[] controllers = ControllerEnvironment.getDefaultEnvironment().getControllers();
